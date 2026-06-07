@@ -1,0 +1,41 @@
+<?php
+class Auth {
+    public static function login(array $user) {
+        session_regenerate_id(true);
+        $_SESSION["user"] = [
+            "id" => $user["id"],
+            "name" => $user["name"],
+            "role" => $user["role"]
+        ];
+    }
+
+    public static function logout() {
+        session_unset();
+        session_destroy();
+        header("Location: index.php?page=login");
+        exit();
+    }
+
+    public static function check(): bool {
+        return isset($_SESSION["user"]);
+    }
+
+    public static function currentUser(): ?array {
+        return $_SESSION["user"] ?? null;
+    }
+
+    public static function role(): string {
+        return $_SESSION["user"]["role"] ?? "";
+    }
+
+    public static function requireRole(string ...$roles) {
+        if (!self::check()) {
+            header("Location: index.php?page=login");
+            exit();
+        }
+        if (!in_array(self::role(), $roles)) {
+            header("Location: views/errors/403.php");
+            exit();
+        }
+    }
+}
